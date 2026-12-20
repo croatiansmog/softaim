@@ -5,45 +5,42 @@ local humanoid = character:WaitForChild("Humanoid")
 
 local mouse = game:GetService("UserInputService").Mouse
 
--- Silent Aim
-local function aimAt(part)
-    local humanoidRootPart = part:FindFirstChild("HumanoidRootPart")
-    if humanoidRootPart then
-        local direction = humanoidRootPart.Position - player.Character.PrimaryPart.Position
-        local Ray = Ray.new(player.Character.PrimaryPart.Position, direction * 50)
-        local hit, _ = workspace:Raycast(Ray, true, 2)
-        if hit then
-            if hit.Name == "HumanoidRootPart" then
-                return true
-            end
-        end
-        return false
-    end
-    return false
+local gui = Instance.new("ScreenGui")
+gui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local button = Instance.new("TextButton")
+button.Parent = gui
+button.Size = UDim2.new(0, 100), UDim2.new(0, 20)
+button.Position = UDim2.new(0.5, -50), UDim2.new(0.5, 0)
+button.Text = "Toggle Aim"
+button.FontSize = Enum.FontSize.Size14
+button.TextColor3 = Color3.new(1, 1, 1)
+button.TextSize = 14
+
+local aimScript
+local function toggleAim()
+    if not aimScript then
+        aimScript = game:GetService("Script"):CreateScript()
+        aimScript.Parent = game.Workspace
+        aimScript.Source = [===[
+local p = game.Players.LocalPlayer; local c = p.Character; local h = c:WaitForChild("Humanoid")
+
+local function a(part)
+    local hrp = part:FindFirstChild("HumanoidRootPart"); return hrp and workspace:Raycast(hrp.Position - p.Character.Position, (hrp.Position - p.Character.Position) * 50, true, 2) and true or false
 end
 
-local function checkAim() 
-    if aimAt(game.Workspace.ZHD) then
-        humanoid:ChangeState(Enum.KeyCode.JustPressed)
+local function c()
+    if a(game.Workspace.ZHD) then
+        h:ChangeState(Enum.KeyCode.JustPressed)
     end
 end
 
-mouse.Button1Down:Connect(checkAim)
-
--- ESP
-local ESP = {}
-local function createESP(name, distance)
-    local part = game.Players:SpawnPart(name, Vector3.new(0, 0, 0), Color3.new(1, 0, 0))
-    local obj = part:FindFirstChild(name)
-    local camera = workspace.CurrentCamera
-    local function updateESP()
-        if obj and obj.Position - camera.Focus.Position < distance then
-            part.Position = obj.Position
-        else
-            part:Destroy()
-        end
+game:GetService("UserInputService").Mouse.Button1Down:Connect(c)
+]==]
+        aimScript.Disabled = false
+    else
+        aimScript.Disabled = true
     end
-    obj:WaitForChild("RodPart").Anchored:Connect(updateESP)
 end
 
-createESP("Name", 50)
+button.MouseButton1Click:Connect(toggleAim)
